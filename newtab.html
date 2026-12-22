@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="page.title">New tab</title>
+  <link rel="icon" href="icons/icon32.png">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="css/newtab.css">
+  <link rel="modulepreload" href="js/app.js">
+  <link rel="modulepreload" href="js/storage.js">
+  <link rel="modulepreload" href="js/favicon.js">
+  <link rel="modulepreload" href="js/dnd.js">
+  <link rel="modulepreload" href="js/backdrop.js">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <img id="backdrop-img" alt="" draggable="false">
+  </div>
+  <script src="js/boot.js"></script>
+
+  <main class="board" id="board">
+    <div class="board__inner" id="board-inner"></div>
+  </main>
+
+  <div class="toolbar">
+    <button class="toolbar__btn" id="btn-group" type="button" data-i18n-title="toolbar.newGroup.title" data-i18n-aria-label="toolbar.newGroup.aria" title="Create bookmark group" aria-label="New group">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+    </button>
+    <button class="toolbar__btn" id="btn-settings" type="button" data-i18n-title="toolbar.settings" data-i18n-aria-label="toolbar.settings" title="Settings" aria-label="Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+    </button>
+  </div>
+
+  <div class="menu" id="menu" role="menu" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <dialog class="dialog" id="dialog-link" aria-labelledby="link-dialog-title">
+    <form class="dialog__form" id="form-link" novalidate>
+      <header class="dialog__header">
+        <h2 class="dialog__title" id="link-dialog-title" data-i18n="dialog.link.addTitle">Add link</h2>
+        <button class="icon-btn" type="button" data-close data-i18n-aria-label="dialog.close" aria-label="Close">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </header>
+
+      <div class="tabs" id="link-tabs">
+        <button class="tab is-active" type="button" data-tab="link" data-i18n="dialog.link.tab.link">Link</button>
+        <button class="tab" type="button" data-tab="bookmarks" data-i18n="dialog.link.tab.bookmarks">From bookmarks</button>
+        <button class="tab" type="button" data-tab="tabs" data-i18n="dialog.link.tab.tabs">From open tabs</button>
+      </div>
+
+      <div class="dialog__body">
+        <section class="pane" data-pane="link">
+          <label class="field">
+            <span data-i18n="field.url.label">Site address</span>
+            <input class="input" id="input-url" type="text" inputmode="url" data-i18n-placeholder="field.url.placeholder" placeholder="e.g. github.com" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span data-i18n="field.title.label">Name</span>
+            <input class="input" id="input-title" type="text" data-i18n-placeholder="field.title.placeholder" placeholder="Automatic" autocomplete="off">
+          </label>
+          <p class="field-error" id="url-error" hidden data-i18n="field.url.error">Enter a valid address, e.g. github.com</p>
+          <div class="preview">
+            <span class="row__icon" id="preview-icon"><img class="row__img" alt=""><span class="row__letter" hidden></span></span>
+            <span class="preview__hint" id="preview-hint" data-i18n="preview.hint">Icon is picked automatically</span>
+          </div>
+          <div class="icon-picker" id="icon-picker" hidden>
+            <div class="icon-picker__head">
+              <span data-i18n="iconPicker.chrome">Pick an icon from Chrome</span>
+              <input class="input icon-picker__search" id="icon-search" type="search" data-i18n-placeholder="iconPicker.filter" placeholder="Filter by site" autocomplete="off">
+            </div>
+            <div class="icon-picker__grid" id="icon-grid"></div>
+            <div class="icon-picker__head fa-head">
+              <span>Font Awesome</span>
+              <input class="input icon-picker__search" id="fa-search" type="search" data-i18n-placeholder="iconPicker.faSearch" placeholder="Search: star, github, home…" autocomplete="off">
+              <input class="fa-color" id="fa-color" type="color" value="#5c6bc0" data-i18n-aria-label="iconPicker.faColor" aria-label="Icon color">
+            </div>
+            <div class="icon-picker__grid fa-grid" id="fa-grid"></div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="bookmarks" hidden>
+          <select class="input pane__folder" id="bookmark-folder" data-i18n-aria-label="bookmarks.folder" aria-label="Bookmark folder"></select>
+          <div class="pane__row">
+            <input class="input" id="bookmark-search" type="search" data-i18n-placeholder="bookmarks.search" placeholder="Search bookmarks" autocomplete="off">
+            <button class="link-btn" id="btn-select-all" type="button" data-i18n="select.all">Select all</button>
+          </div>
+          <div class="bookmark-list" id="bookmark-list"></div>
+          <p class="empty-hint" id="bookmark-empty" hidden data-i18n="bookmarks.empty">No bookmarks found</p>
+        </section>
+
+        <section class="pane" data-pane="tabs" hidden>
+          <div class="pane__row">
+            <input class="input" id="tab-search" type="search" data-i18n-placeholder="tabs.search" placeholder="Search tabs" autocomplete="off">
+            <button class="link-btn" id="btn-select-all-tabs" type="button" data-i18n="select.all">Select all</button>
+          </div>
+          <div class="bookmark-list" id="tab-list"></div>
+          <p class="empty-hint" id="tab-empty" hidden data-i18n="tabs.empty">No open tabs found</p>
+        </section>
+
+        <label class="field field--group">
+          <span data-i18n="field.group.label">Group</span>
+          <select class="input" id="select-group"></select>
+        </label>
+      </div>
+
+      <footer class="dialog__footer">
+        <div class="dialog__footer-start" id="edit-actions" hidden>
+          <button class="btn" type="button" id="btn-refresh-icon" data-i18n="action.refreshIcon">Refresh icon</button>
+          <button class="btn btn--danger" type="button" id="btn-delete" data-i18n="action.delete">Delete</button>
+        </div>
+        <div class="dialog__footer-end">
+          <button class="btn" type="button" data-close data-i18n="action.cancel">Cancel</button>
+          <button class="btn btn--primary" type="submit" id="btn-save" data-i18n="action.add">Add</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog--small" id="dialog-group" aria-labelledby="group-dialog-title">
+    <form class="dialog__form" id="form-group" novalidate>
+      <header class="dialog__header">
+        <h2 class="dialog__title" id="group-dialog-title" data-i18n="dialog.group.title">New group</h2>
+        <button class="icon-btn" type="button" data-close data-i18n-aria-label="dialog.close" aria-label="Close">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </header>
+      <div class="dialog__body">
+        <label class="field">
+          <span data-i18n="field.groupName.label">Group name</span>
+          <input class="input" id="input-group-name" type="text" data-i18n-placeholder="field.groupName.placeholder" placeholder="e.g. Work" autocomplete="off">
+        </label>
+        <div class="field">
+          <span data-i18n="field.tileColor.label">Tile color</span>
+          <div class="color-swatches" id="group-color-picker"></div>
+        </div>
+      </div>
+      <footer class="dialog__footer">
+        <span></span>
+        <div class="dialog__footer-end">
+          <button class="btn" type="button" data-close data-i18n="action.cancel">Cancel</button>
+          <button class="btn btn--primary" type="submit" data-i18n="action.create">Create</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog--settings" id="dialog-settings" aria-labelledby="settings-title">
+    <form class="dialog__form" id="form-settings" method="dialog">
+      <header class="dialog__header">
+        <h2 class="dialog__title" id="settings-title" data-i18n="settings.title">Settings</h2>
+        <button class="icon-btn" type="button" data-close data-i18n-aria-label="dialog.close" aria-label="Close">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </header>
+
+      <div class="dialog__body">
+        <fieldset class="group">
+          <legend data-i18n="settings.theme">Theme</legend>
+          <div class="segmented">
+            <label><input type="radio" name="theme" value="auto"><span data-i18n="settings.theme.auto">System</span></label>
+            <label><input type="radio" name="theme" value="light"><span data-i18n="settings.theme.light">Light</span></label>
+            <label><input type="radio" name="theme" value="dark"><span data-i18n="settings.theme.dark">Dark</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend data-i18n="settings.themeColor">Theme color</legend>
+          <div class="color-swatches" id="theme-color-picker"></div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend data-i18n="settings.backdrop">Background</legend>
+          <button class="btn" type="button" id="btn-open-backdrop" data-i18n="settings.backdrop.configure">Background settings</button>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend data-i18n="settings.columns">Columns</legend>
+          <div class="stepper" id="column-stepper">
+            <button class="stepper__btn" type="button" data-step="-1" data-i18n-aria-label="settings.columns.fewer" aria-label="Fewer columns">−</button>
+            <span class="stepper__value" id="column-count">3</span>
+            <button class="stepper__btn" type="button" data-step="1" data-i18n-aria-label="settings.columns.more" aria-label="More columns">+</button>
+          </div>
+          <p class="hint" data-i18n="settings.columns.hint">Drag groups between columns by their header.</p>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend data-i18n="settings.faviconSource">Icon source</legend>
+          <select class="input" id="select-favicon-source">
+            <option value="google">Google</option>
+            <option value="yandex" data-i18n="settings.favicon.yandex">Yandex</option>
+            <option value="duckduckgo">DuckDuckGo</option>
+            <option value="direct" data-i18n="settings.favicon.direct">Directly from the site</option>
+            <option value="chrome" data-i18n="settings.favicon.chrome">Chrome (browser cache)</option>
+          </select>
+          <p class="hint" data-i18n="settings.favicon.hint">If a source is unavailable, the icon is requested from the next one in the list.</p>
+        </fieldset>
+      </div>
+
+      <footer class="dialog__footer">
+        <span class="hint" data-i18n="settings.autosave">Changes are saved instantly</span>
+        <button class="btn btn--primary" type="submit" data-i18n="action.done">Done</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog--backdrop" id="dialog-backdrop" aria-labelledby="backdrop-dialog-title">
+    <div class="dialog__form">
+      <header class="dialog__header">
+        <h2 class="dialog__title" id="backdrop-dialog-title" data-i18n="backdrop.title">Background</h2>
+        <button class="icon-btn" type="button" data-close data-i18n-aria-label="dialog.close" aria-label="Close">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </header>
+
+      <div class="dialog__body">
+        <section class="backdrop-current-row">
+          <div class="backdrop-current-preview">
+            <img id="backdrop-current-img" alt="">
+          </div>
+          <div class="backdrop-current-controls">
+            <div class="backdrop-actions">
+              <button class="btn" type="button" id="btn-backdrop-upload" data-i18n="backdrop.upload">Upload file</button>
+              <button class="btn btn--primary" type="button" id="btn-backdrop-random" data-i18n="backdrop.random">Random image</button>
+              <button class="btn" type="button" id="btn-backdrop-fav" data-i18n="backdrop.fav.add">Favorite</button>
+              <input id="input-backdrop-file" type="file" accept="image/*" hidden>
+            </div>
+            <div class="backdrop-auto">
+              <span class="backdrop-auto__label" data-i18n="backdrop.auto">Auto-change background</span>
+              <div class="segmented" id="backdrop-auto-mode">
+                <label><input type="radio" name="backdropAuto" value="off"><span data-i18n="backdrop.auto.off">Off</span></label>
+                <label><input type="radio" name="backdropAuto" value="newtab"><span data-i18n="backdrop.auto.newtab">Every new tab</span></label>
+                <label><input type="radio" name="backdropAuto" value="timer"><span data-i18n="backdrop.auto.timer">On a timer</span></label>
+              </div>
+              <div class="segmented backdrop-auto__timer" id="backdrop-timer-row" hidden>
+                <label><input type="radio" name="backdropInterval" value="15m"><span data-i18n="backdrop.interval.15m">15 min</span></label>
+                <label><input type="radio" name="backdropInterval" value="1h"><span data-i18n="backdrop.interval.1h">1 hour</span></label>
+                <label><input type="radio" name="backdropInterval" value="1d"><span data-i18n="backdrop.interval.1d">1 day</span></label>
+              </div>
+              <p class="backdrop-auto__hint" id="backdrop-auto-hint" data-i18n="backdrop.auto.hint" hidden>* from favorites</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="backdrop-section" id="backdrop-favorites-group" hidden>
+          <h3 class="backdrop-section__title" data-i18n="backdrop.favorites">Favorite backgrounds</h3>
+          <div class="backdrop-favorites" id="backdrop-favorites"></div>
+        </section>
+
+        <section class="backdrop-section" id="backdrop-history-group" hidden>
+          <h3 class="backdrop-section__title" data-i18n="backdrop.history">Background history</h3>
+          <div class="backdrop-history" id="backdrop-history"></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

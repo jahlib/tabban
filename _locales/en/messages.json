@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Tabban",
+    "description": "Extension name"
+  },
+  "extShortName": {
+    "message": "Tabban",
+    "description": "Extension short name"
+  },
+  "extDescription": {
+    "message": "Start page with bookmarks as a Kanban board: group columns, drag & drop links and automatic site icons.",
+    "description": "Extension description"
+  }
+}

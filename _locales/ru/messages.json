@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Tabban",
+    "description": "Extension name"
+  },
+  "extShortName": {
+    "message": "Tabban",
+    "description": "Extension short name"
+  },
+  "extDescription": {
+    "message": "Стартовая страница с закладками в виде канбан-доски: группы-колонки, перетаскивание ссылок и автоматические иконки сайтов.",
+    "description": "Extension description"
+  }
+}
