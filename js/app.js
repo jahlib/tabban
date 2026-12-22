@@ -1368,8 +1368,8 @@ function measureBlockBounds(block) {
   const nonListHeight = block.offsetHeight - list.clientHeight;
   const fullHeight = nonListHeight + list.scrollHeight;
   let minListHeight = list.scrollHeight;
-  if (rows.length > 6) {
-    minListHeight = rows[5].offsetTop + rows[5].offsetHeight - rows[0].offsetTop;
+  if (rows.length > 3) {
+    minListHeight = rows[2].offsetTop + rows[2].offsetHeight - rows[0].offsetTop;
   }
   const minHeight = nonListHeight + minListHeight;
   return { minHeight, fullHeight, rowCount: rows.length };
@@ -1380,7 +1380,7 @@ function applyBlockSize(block, group, { animate = false, m } = {}) {
   const from = animate ? block.getBoundingClientRect().height : 0;
   const { toggle, resize } = blockParts(block);
   const { minHeight, fullHeight, rowCount } = m ?? measureBlockBounds(block);
-  const canCollapse = rowCount > 6 || (typeof group.height === 'number' && group.height < fullHeight - 2);
+  const canCollapse = rowCount > 3 || (typeof group.height === 'number' && group.height < fullHeight - 2);
   toggle.hidden = !canCollapse;
   if (resize) resize.hidden = !canCollapse;
 
@@ -1823,6 +1823,7 @@ els.formLink.addEventListener('submit', (event) => {
     const urlChanged = item.url !== url;
     const nextFavicon = editingFavicon !== undefined ? editingFavicon : urlChanged ? null : item.favicon;
     Object.assign(item, { url, title, favicon: nextFavicon });
+    if (editingFavicon !== undefined) item.inl = false;
     const currentGroup = findGroupOfItem(item.id);
     if (currentGroup !== targetGroup) {
       currentGroup.items.splice(currentGroup.items.indexOf(item), 1);
