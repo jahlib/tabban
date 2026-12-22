@@ -1745,7 +1745,7 @@ function normalizeUrl(input) {
   try {
     const url = new URL(value);
     if (!/^https?:$/.test(url.protocol)) return null;
-    if (!url.hostname.includes('.') && url.hostname !== 'localhost') return null;
+    if (!url.hostname) return null;
     return url.href;
   } catch {
     return null;
@@ -1810,11 +1810,20 @@ els.formLink.addEventListener('submit', (event) => {
     return;
   }
 
-  const url = normalizeUrl(els.inputUrl.value);
-  if (!url) {
+  const raw = els.inputUrl.value.trim();
+  if (!raw) {
     els.urlError.hidden = false;
     els.inputUrl.focus();
     return;
+  }
+  let url = normalizeUrl(raw);
+  if (!url) {
+    els.urlError.hidden = false;
+    if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(raw)) {
+      els.inputUrl.focus();
+      return;
+    }
+    url = `https://${raw}`;
   }
   const title = els.inputTitle.value.trim() || hostOf(url);
 
