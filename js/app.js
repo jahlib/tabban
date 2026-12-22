@@ -2455,6 +2455,15 @@ els.menu.addEventListener('click', (event) => {
 
 els.inner.addEventListener('contextmenu', (event) => {
   if (event.defaultPrevented) return;
+  const row = event.target.closest('.row');
+  if (row) {
+    event.preventDefault();
+    openMenu(
+      { left: event.clientX, right: event.clientX, top: event.clientY, bottom: event.clientY },
+      { type: 'row', id: row.dataset.id },
+    );
+    return;
+  }
   const block = event.target.closest('.block');
   if (!block) return;
   event.preventDefault();
