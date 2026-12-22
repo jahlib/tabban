@@ -973,7 +973,7 @@ window.addEventListener('pagehide', () => {
 
 /* Layout */
 
-const MAX_COLUMNS = 6;
+const MAX_COLUMNS = 10;
 
 function normalizeLayout(stored) {
   const known = new Set(state.groups.map((group) => group.id));
