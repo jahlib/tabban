@@ -1,7 +1,7 @@
 import { read, write, onStorageChange, LIST_KEYS } from './storage.js';
 import { resolveFavicon, inlineIcon, faviconUrl, hostOf, hueOf } from './favicon.js';
 import { enableDrag } from './dnd.js';
-import { fetchBackdrop, FALLBACK_BACKDROP } from './backdrop.js';
+import { fetchBackdrop, FALLBACK_BACKDROP, UNSPLASH_KEY_STORAGE } from './backdrop.js';
 import { lang, t, plural, applyI18n } from './i18n.js';
 
 applyI18n();
@@ -10,8 +10,10 @@ const DEFAULT_SETTINGS = {
   theme: 'auto',
   themeColor: 'adaptive',
   faviconSource: 'google',
+  backdropSource: 'picsum',
   backdropAuto: 'off',
   backdropInterval: '1h',
+  backdropTimerSource: 'favorites',
 };
 const PASTEL_COLORS = [
   { id: 'default', label: 'color.default' },
@@ -158,7 +160,12 @@ const els = {
   btnBackdropFav: $('#btn-backdrop-fav'),
   inputBackdropFile: $('#input-backdrop-file'),
   backdropTimerRow: $('#backdrop-timer-row'),
+  backdropTimerSourceRow: $('#backdrop-timer-source-row'),
   backdropAutoHint: $('#backdrop-auto-hint'),
+  unsplashKey: $('#unsplash-key'),
+  btnUnsplashKey: $('#btn-unsplash-key'),
+  dialogUnsplash: $('#dialog-unsplash'),
+  formUnsplash: $('#form-unsplash'),
   backdropFavoritesGroup: $('#backdrop-favorites-group'),
   backdropFavorites: $('#backdrop-favorites'),
   backdropHistoryGroup: $('#backdrop-history-group'),
@@ -371,6 +378,16 @@ async function prepareNextBackdrop() {
   } catch {}
 }
 
+async function timerBackdrop() {
+  if (state.settings.backdropTimerSource !== 'web') {
+    await ensureBackdropLists();
+    const pool = state.backdropFavorites.filter((src) => src !== state.backdrop);
+    const list = pool.length ? pool : state.backdropFavorites;
+    if (list.length) return setBackdrop(pickRandom(list));
+  }
+  return refreshBackdrop({ first: true });
+}
+
 async function runAutoBackdrop(boot) {
   const { backdropAuto, backdropInterval } = state.settings;
   if (backdropAuto === 'newtab' && !boot.othersAlive && !boot.picked) {
@@ -384,7 +401,7 @@ async function runAutoBackdrop(boot) {
   } else if (!state.backdrop) {
     refreshBackdrop({ first: true });
   } else if (backdropAuto === 'timer' && Date.now() - state.backdropUpdatedAt >= backdropIntervalMs(backdropInterval)) {
-    refreshBackdrop({ first: true });
+    await timerBackdrop();
   }
   prepareNextBackdrop();
 }
@@ -614,7 +631,7 @@ function scheduleBackdropTimer() {
   const elapsed = Date.now() - state.backdropUpdatedAt;
   const wait = Math.max(1000, interval - elapsed);
   backdropTimerId = setTimeout(async () => {
-    await refreshBackdrop({ first: true });
+    await timerBackdrop();
     scheduleBackdropTimer();
   }, wait);
 }
@@ -783,7 +800,7 @@ async function refreshBackdrop({ first = false } = {}) {
     applyBackdrop(localShown);
   }
   try {
-    const dataUrl = await fetchBackdrop();
+    const dataUrl = await fetchBackdrop(state.settings.backdropSource);
     await setBackdrop(dataUrl);
     if (!first) showToast(t('toast.bgUpdated'));
   } catch {
@@ -908,14 +925,37 @@ els.btnBackdropFav.addEventListener('click', async () => {
   );
 })();
 
+els.btnUnsplashKey.addEventListener('click', () => {
+  try {
+    els.unsplashKey.value = localStorage.getItem(UNSPLASH_KEY_STORAGE) || '';
+  } catch {}
+  els.dialogUnsplash.showModal();
+  els.unsplashKey.focus();
+});
+
+els.formUnsplash.addEventListener('submit', () => {
+  try {
+    const key = els.unsplashKey.value.trim();
+    if (key) localStorage.setItem(UNSPLASH_KEY_STORAGE, key);
+    else localStorage.removeItem(UNSPLASH_KEY_STORAGE);
+  } catch {}
+});
+
 els.dialogBackdrop.addEventListener('change', (event) => {
-  if (event.target.name === 'backdropAuto') {
+  if (event.target.name === 'backdropSource') {
+    state.settings.backdropSource = event.target.value;
+    applySettings();
+    write({ settings: state.settings });
+  } else if (event.target.name === 'backdropAuto') {
     state.settings.backdropAuto = event.target.value;
     cacheFastBoot({ auto: state.settings.backdropAuto });
     applySettings();
     write({ settings: state.settings });
     scheduleBackdropTimer();
     prepareNextBackdrop();
+  } else if (event.target.name === 'backdropTimerSource') {
+    state.settings.backdropTimerSource = event.target.value;
+    write({ settings: state.settings });
   } else if (event.target.name === 'backdropInterval') {
     state.settings.backdropInterval = event.target.value;
     write({ settings: state.settings });
@@ -1146,7 +1186,10 @@ function applySettings() {
     input.checked = state.settings[input.name] === input.value;
   }
   els.backdropTimerRow.hidden = state.settings.backdropAuto !== 'timer';
-  els.backdropAutoHint.hidden = state.settings.backdropAuto === 'off';
+  els.backdropTimerSourceRow.hidden = state.settings.backdropAuto !== 'timer';
+  els.backdropAutoHint.hidden = state.settings.backdropAuto !== 'newtab';
+  const unsplash = state.settings.backdropSource === 'unsplash';
+  els.btnUnsplashKey.hidden = !unsplash;
   els.faviconSource.value = state.settings.faviconSource;
   renderThemeColorPicker();
   applyThemeColor();

@@ -1457,3 +1457,7 @@ html.is-bg-changing .block:not([data-color="adaptive"]) {
 }
 
 .backdrop-auto__hint[hidden] { display: none; }
+
+.backdrop-source-row { display: flex; align-items: center; gap: 8px; }
+.backdrop-source-row .icon-btn[hidden] { display: none; }
+.dialog__text { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
