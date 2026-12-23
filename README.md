@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="https://img.shields.io/badge/English-current-lightgrey?style=for-the-badge" alt="English (current)">
+  <a href="docs/README.RU.md"><img src="https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-switch-blue?style=for-the-badge" alt="Русский"></a>
+</p>
+
 # Tabban
 
 A Chrome new-tab replacement that turns your bookmarks into a smooth Kanban-style dashboard.
@@ -46,13 +51,16 @@ If your browser does not accept the ZIP via drag and drop, unpack it into a fold
 ### Option 2: From source
 
 1. Get the code, either:
-   - `git clone https://github.com/<your-user>/<this-repo>.git`, or
-   - download the repository as a ZIP from GitHub (**Code → Download ZIP**) and unpack it.
+   - **Recommended:** clone it into a permanent location (the extension runs directly from this folder, so don't put it in a temp or Downloads folder):
+     ```bash
+     git clone https://github.com/jahlib/tabban.git ~/tabban
+     ```
+   - or download the repository as a ZIP from GitHub (**Code → Download ZIP**) and unpack it somewhere permanent.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the folder that contains `manifest.json`.
+3. Click **Load unpacked** and select the cloned folder (the one that contains `manifest.json`).
 4. Open a new tab.
 
-To update, pull the latest changes (or replace the folder contents) and click the reload icon on the extension card at `chrome://extensions`.
+**Updating (git clone method):** run `git pull` in the cloned folder, then click the reload icon on the Tabban card at `chrome://extensions`. Your data is kept. With the ZIP method, replace the folder contents and reload the extension.
 
 ## Permissions
 
