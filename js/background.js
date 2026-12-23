@@ -65,7 +65,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   for (const group of groups) {
     for (const item of group.items || []) {
       if (hostOf(item.url) !== tabHost) continue;
-      if (!item.favicon || item.inl) targets.push(item);
+      if (!item.favicon || item.weak) targets.push(item);
     }
   }
   if (!targets.length) return;
@@ -73,7 +73,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   const dataUrl = await toDataUrl(tab.favIconUrl);
   for (const item of targets) {
     item.favicon = dataUrl;
-    item.inl = false;
+    item.weak = false;
   }
   await chrome.storage.local.set({ groups });
 });

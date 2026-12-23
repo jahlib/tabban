@@ -15,7 +15,7 @@ const SOURCES = {
       : null,
 };
 
-const FALLBACK_ORDER = ['google', 'duckduckgo', 'direct', 'yandex', 'chrome'];
+const FALLBACK_ORDER = ['chrome', 'google', 'duckduckgo', 'direct', 'yandex'];
 const HUES = [215, 245, 275, 305, 340, 15, 40, 150, 175, 195];
 
 export function hostOf(url) {
@@ -47,6 +47,24 @@ export async function inlineIcon(src) {
   } catch {
     return src;
   }
+}
+
+let globes = null;
+
+export async function globeIcons() {
+  if (globes) return globes;
+  const bogus = `https://no-such-site-${Math.random().toString(36).slice(2)}.example.com/`;
+  const found = new Set();
+  await Promise.all(
+    FALLBACK_ORDER.map(async (name) => {
+      const src = faviconUrl(bogus, name);
+      if (!src || name === 'direct' || name === 'chrome') return;
+      const data = await inlineIcon(src);
+      if (data?.startsWith('data:')) found.add(data);
+    }),
+  );
+  if (found.size) globes = found;
+  return globes;
 }
 
 export function resolveFavicon(url, preferred, timeout = 4000) {

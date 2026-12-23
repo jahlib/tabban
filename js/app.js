@@ -1,5 +1,5 @@
 import { read, write, onStorageChange, LIST_KEYS } from './storage.js';
-import { resolveFavicon, inlineIcon, faviconUrl, hostOf, hueOf } from './favicon.js';
+import { resolveFavicon, inlineIcon, faviconUrl, globeIcons, hostOf, hueOf } from './favicon.js';
 import { enableDrag } from './dnd.js';
 import { fetchBackdrop, FALLBACK_BACKDROP, UNSPLASH_KEY_STORAGE } from './backdrop.js';
 import { lang, t, plural, applyI18n } from './i18n.js';
@@ -9,7 +9,7 @@ applyI18n();
 const DEFAULT_SETTINGS = {
   theme: 'auto',
   themeColor: 'adaptive',
-  faviconSource: 'google',
+  faviconSource: 'chrome',
   backdropSource: 'picsum',
   backdropAuto: 'off',
   backdropInterval: '1h',
@@ -1634,6 +1634,14 @@ async function resolvePending() {
       resolveAgain = false;
       const items = state.groups.flatMap((group) => group.items);
       const pending = items.filter((item) => item.favicon == null);
+      const unchecked = items.filter((item) => item.weak === undefined && item.favicon?.startsWith('data:'));
+      if (unchecked.length) {
+        const globes = await globeIcons();
+        if (globes) {
+          for (const item of unchecked) item.weak = globes.has(item.favicon);
+          persist();
+        }
+      }
       const remote = items.filter((item) => item.favicon && !item.inl && !item.favicon.startsWith('data:'));
       for (let i = 0; i < pending.length; i += 6) {
         await Promise.all(pending.slice(i, i + 6).map(resolveItem));
@@ -1661,6 +1669,7 @@ async function resolveItem(item) {
   const favicon = await resolveFavicon(item.url, state.settings.faviconSource);
   item.favicon = favicon ?? '';
   item.inl = true;
+  item.weak = !favicon || !!(await globeIcons())?.has(favicon);
   const row = rowEls.get(item.id);
   if (row) updateRowEl(row, item);
   persist();
@@ -1832,7 +1841,7 @@ els.formLink.addEventListener('submit', (event) => {
     const urlChanged = item.url !== url;
     const nextFavicon = editingFavicon !== undefined ? editingFavicon : urlChanged ? null : item.favicon;
     Object.assign(item, { url, title, favicon: nextFavicon });
-    if (editingFavicon !== undefined) item.inl = false;
+    if (editingFavicon !== undefined) item.weak = false;
     const currentGroup = findGroupOfItem(item.id);
     if (currentGroup !== targetGroup) {
       currentGroup.items.splice(currentGroup.items.indexOf(item), 1);
