@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvaOzuUq/PH9TboqtPIGnEfCVO3zOgXbqUJ35Rf+UhpK7OnamW6RR8kq1yFunoX1S259VHKMoTwX+3KEsXeLmzxM0fJN9JHBlwaKYcqc3LRD47sOr8+gjRaivNA7H8dKj6xbjd7D1rVB6Hne8xI9Xzu9M7MUzTts2zT5piznjlB1WrEpy2PRJZuP882wyRfzMOk8KH4yaekionm5gPqCy/I1HE5pzBbMA0ygZSv5zPObGsgC6sAkUDJohTorEDeK9lQ+8+apQWrBl6nQULQ5Ao9VVex4XqxIMnGhG6eGxShsxTel3jM+1HPurLjpyLIYOU35MD2ZK1JR7FsXsf8HDXwIDAQAB",
   "short_name": "__MSG_extShortName__",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "minimum_chrome_version": "123",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
