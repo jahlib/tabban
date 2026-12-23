@@ -221,6 +221,16 @@
           </select>
           <p class="hint" data-i18n="settings.favicon.hint">If a source is unavailable, the icon is requested from the next one in the list.</p>
         </fieldset>
+
+        <fieldset class="group">
+          <legend data-i18n="settings.backup">Backup</legend>
+          <div class="backup-actions">
+            <button class="btn" type="button" id="btn-backup-export" data-i18n="settings.backup.export">Export backup</button>
+            <button class="btn" type="button" id="btn-backup-import" data-i18n="settings.backup.import">Import backup</button>
+            <input type="file" id="input-backup-file" accept=".tabban,.zip" hidden>
+          </div>
+          <p class="hint" data-i18n="settings.backup.hint">Saves all groups, links, icons, settings and backgrounds into one .tabban file (a ZIP archive). The file also contains your Unsplash access key if you set one — keep it private. Importing replaces all current data.</p>
+        </fieldset>
       </div>
 
       <footer class="dialog__footer">

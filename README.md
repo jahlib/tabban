@@ -14,6 +14,7 @@ A Chrome new-tab replacement that turns your bookmarks into a smooth Kanban-styl
 - **Adaptive colors** – tile colors adapt to the background behind them, or choose any custom HEX color. Light, dark and system themes.
 - **Backgrounds** – random photos (Picsum, with Unsplash and bundled offline images as fallbacks), your own uploads, favorites and history. The background is in place on the first frame, with no flashing.
 - **Custom context menus** – right-click a tile for tile actions, or empty space to create a group, change the background or favorite it.
+- **Backup & restore** – export everything (groups, links, icons, settings, backgrounds) to a single `.tabban` file and import it back on any browser.
 - **Two languages** – English by default, Russian automatically when your browser/system language is Russian.
 - **Private & local** – everything is stored in `chrome.storage.local`. No accounts, no analytics.
 

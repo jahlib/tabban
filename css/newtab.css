@@ -1188,6 +1188,12 @@ body.is-ready .toolbar {
   color: var(--text-muted);
 }
 
+.backup-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .segmented {
   display: inline-flex;
   padding: 3px;

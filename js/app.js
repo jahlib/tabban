@@ -2,6 +2,7 @@ import { read, write, onStorageChange, LIST_KEYS } from './storage.js';
 import { resolveFavicon, inlineIcon, faviconUrl, globeIcons, hostOf, hueOf } from './favicon.js';
 import { enableDrag } from './dnd.js';
 import { fetchBackdrop, FALLBACK_BACKDROP, UNSPLASH_KEY_STORAGE } from './backdrop.js';
+import { exportBackup, parseBackup, applyBackup } from './backup.js';
 import { lang, t, plural, applyI18n } from './i18n.js';
 
 applyI18n();
@@ -153,6 +154,9 @@ const els = {
   columnCount: $('#column-count'),
   themeColorPicker: $('#theme-color-picker'),
   faviconSource: $('#select-favicon-source'),
+  btnBackupExport: $('#btn-backup-export'),
+  btnBackupImport: $('#btn-backup-import'),
+  inputBackupFile: $('#input-backup-file'),
   dialogBackdrop: $('#dialog-backdrop'),
   backdropCurrentImg: $('#backdrop-current-img'),
   btnBackdropUpload: $('#btn-backdrop-upload'),
@@ -185,6 +189,7 @@ let previewTimer = null;
 let toastTimer = null;
 let backdropBusy = false;
 let dragController = null;
+let importing = false;
 let myRev = null;
 let shownSrc = '';
 let backdropListsPromise = null;
@@ -276,6 +281,7 @@ async function init() {
   if (!globalThis.chrome?.bookmarks && !globalThis.chrome?.tabs?.query) els.tabs.hidden = true;
 
   onStorageChange((changes) => {
+    if (importing) return;
     if (changes.settings) {
       state.settings = { ...DEFAULT_SETTINGS, ...changes.settings.newValue };
       applySettings();
@@ -991,11 +997,13 @@ const findGroupOfItem = (id) => state.groups.find((group) => group.items.some((i
 const findItem = (id) => findGroupOfItem(id)?.items.find((item) => item.id === id);
 
 function saveLayout() {
+  if (importing) return;
   myRev = uid();
   write({ groups: state.groups, columns: state.columns, rev: myRev });
 }
 
 function persist() {
+  if (importing) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = null;
@@ -2578,4 +2586,33 @@ els.faviconSource.addEventListener('change', () => {
   state.settings.faviconSource = els.faviconSource.value;
   write({ settings: state.settings });
   refreshAllFavicons();
+});
+
+/* Backup */
+
+els.btnBackupExport.addEventListener('click', async () => {
+  try {
+    await exportBackup();
+    showToast(t('toast.backupExported'));
+  } catch {
+    showToast(t('toast.backupFail'));
+  }
+});
+
+els.btnBackupImport.addEventListener('click', () => els.inputBackupFile.click());
+els.inputBackupFile.addEventListener('change', async () => {
+  const file = els.inputBackupFile.files?.[0];
+  els.inputBackupFile.value = '';
+  if (!file) return;
+  let parsed;
+  try {
+    parsed = await parseBackup(file);
+  } catch {
+    showToast(t('toast.backupInvalid'));
+    return;
+  }
+  if (!confirm(t('confirm.importBackup'))) return;
+  importing = true;
+  await applyBackup(parsed);
+  location.reload();
 });
