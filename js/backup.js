@@ -1,4 +1,5 @@
 import { CORE_KEYS, LIST_KEYS } from './storage.js';
+import { inlineIcon } from './favicon.js';
 
 const FORMAT = 1;
 const IMAGE_KEYS = ['backdrop', 'backdropHistory', 'backdropFavorites'];
@@ -156,6 +157,30 @@ export async function exportBackup() {
   for (const key of IMAGE_KEYS) {
     if (Array.isArray(data[key])) data[key] = data[key].map(detach);
     else if (key in data) data[key] = detach(data[key]);
+  }
+  /* Best effort: inline remote favicon URLs so the backup is self-contained offline */
+  const remoteIcons = [];
+  for (const group of data.groups || []) {
+    for (const item of group.items || []) {
+      if (
+        typeof item.favicon === 'string' &&
+        item.favicon &&
+        !item.favicon.startsWith('data:') &&
+        !item.favicon.startsWith(FILE_PREFIX)
+      ) {
+        remoteIcons.push(item);
+      }
+    }
+  }
+  for (let i = 0; i < remoteIcons.length; i += 6) {
+    await Promise.all(
+      remoteIcons.slice(i, i + 6).map(async (item) => {
+        try {
+          const inlined = await inlineIcon(item.favicon);
+          if (inlined?.startsWith('data:')) item.favicon = inlined;
+        } catch {}
+      }),
+    );
   }
   const local = {};
   for (const key of LOCAL_KEYS) {

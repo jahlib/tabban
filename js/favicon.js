@@ -51,20 +51,58 @@ export async function inlineIcon(src) {
 
 let globes = null;
 
+const BOGUS_HOSTS = ['aaaaaaaa', 'bbbbbbbb', 'jjjjjjjj', 'mmmmmmmm', 'qqqqqqqq', 'rrrrrrrr', 'xxxxxxxx', 'zzzzzzzz'].map(
+  (host) => `${host}.invalid`,
+);
+const PLACEHOLDER_SOURCES = ['google', 'duckduckgo', 'yandex', 'chrome'];
+
+/* Reference set of "no icon" images each source returns (default globes, letter tiles) */
 export async function globeIcons() {
   if (globes) return globes;
-  const bogus = `https://no-such-site-${Math.random().toString(36).slice(2)}.example.com/`;
   const found = new Set();
   await Promise.all(
-    FALLBACK_ORDER.map(async (name) => {
-      const src = faviconUrl(bogus, name);
-      if (!src || name === 'direct' || name === 'chrome') return;
-      const data = await inlineIcon(src);
-      if (data?.startsWith('data:')) found.add(data);
-    }),
+    BOGUS_HOSTS.flatMap((host) =>
+      PLACEHOLDER_SOURCES.map(async (name) => {
+        const src = faviconUrl(`https://${host}/`, name);
+        if (!src) return;
+        const data = await inlineIcon(src);
+        if (data?.startsWith('data:')) found.add(data);
+      }),
+    ),
   );
   if (found.size) globes = found;
   return globes;
+}
+
+function dataUrlBytes(url) {
+  const match = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(url);
+  if (!match) return null;
+  try {
+    const binary = match[2] ? atob(match[3]) : decodeURIComponent(match[3]);
+    const data = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) data[i] = binary.charCodeAt(i);
+    return { mime: match[1] || 'application/octet-stream', data };
+  } catch {
+    return null;
+  }
+}
+
+/* A stored icon counts as usable only if it is a decodable non-tiny image
+   and not one of the services' placeholder tiles */
+export async function isUsableIcon(value) {
+  if (typeof value !== 'string' || !value.startsWith('data:')) return false;
+  const parsed = dataUrlBytes(value);
+  if (!parsed || parsed.data.length < 100) return false;
+  try {
+    const bitmap = await createImageBitmap(new Blob([parsed.data], { type: parsed.mime }));
+    const ok = bitmap.width >= 2 && bitmap.height >= 2;
+    bitmap.close();
+    if (!ok) return false;
+  } catch {
+    return false;
+  }
+  const refs = await globeIcons();
+  return !refs || !refs.has(value);
 }
 
 export function resolveFavicon(url, preferred, timeout = 4000) {
@@ -86,7 +124,10 @@ export function resolveFavicon(url, preferred, timeout = 4000) {
       }, timeout);
       img.onload = () => {
         clearTimeout(timer);
-        inlineIcon(src).then(resolve);
+        inlineIcon(src).then(async (data) => {
+          if (data?.startsWith('data:') && (await isUsableIcon(data))) resolve(data);
+          else tryNext(index + 1);
+        });
       };
       img.onerror = () => {
         clearTimeout(timer);

@@ -1,5 +1,5 @@
 import { read, write, onStorageChange, LIST_KEYS } from './storage.js';
-import { resolveFavicon, inlineIcon, faviconUrl, globeIcons, hostOf, hueOf } from './favicon.js';
+import { resolveFavicon, inlineIcon, faviconUrl, isUsableIcon, hostOf, hueOf } from './favicon.js';
 import { enableDrag } from './dnd.js';
 import { fetchBackdrop, FALLBACK_BACKDROP, UNSPLASH_KEY_STORAGE } from './backdrop.js';
 import { exportBackup, parseBackup, applyBackup } from './backup.js';
@@ -1597,7 +1597,13 @@ els.inner.addEventListener('click', (event) => {
 els.inner.addEventListener(
   'error',
   (event) => {
-    if (event.target.classList?.contains('row__img')) event.target.parentElement.classList.remove('has-img');
+    if (!event.target.classList?.contains('row__img')) return;
+    event.target.parentElement.classList.remove('has-img');
+    const item = findItem(event.target.closest('.row')?.dataset.id);
+    if (item && !item.weak) {
+      item.weak = true;
+      persist();
+    }
   },
   true,
 );
@@ -1642,14 +1648,6 @@ async function resolvePending() {
       resolveAgain = false;
       const items = state.groups.flatMap((group) => group.items);
       const pending = items.filter((item) => item.favicon == null);
-      const unchecked = items.filter((item) => item.weak === undefined && item.favicon?.startsWith('data:'));
-      if (unchecked.length) {
-        const globes = await globeIcons();
-        if (globes) {
-          for (const item of unchecked) item.weak = globes.has(item.favicon);
-          persist();
-        }
-      }
       const remote = items.filter((item) => item.favicon && !item.inl && !item.favicon.startsWith('data:'));
       for (let i = 0; i < pending.length; i += 6) {
         await Promise.all(pending.slice(i, i + 6).map(resolveItem));
@@ -1667,6 +1665,17 @@ async function resolvePending() {
           }),
         );
       }
+      /* One-time migration check: flag icons that are unusable (non-data leftovers,
+         placeholder tiles) so the worker may replace them — the value stays untouched */
+      const unchecked = items.filter((item) => item.weak === undefined && item.favicon);
+      for (let i = 0; i < unchecked.length; i += 6) {
+        await Promise.all(
+          unchecked.slice(i, i + 6).map(async (item) => {
+            item.weak = !(await isUsableIcon(item.favicon));
+          }),
+        );
+      }
+      if (unchecked.length) persist();
     } while (resolveAgain);
   } finally {
     resolving = false;
@@ -1677,7 +1686,7 @@ async function resolveItem(item) {
   const favicon = await resolveFavicon(item.url, state.settings.faviconSource);
   item.favicon = favicon ?? '';
   item.inl = true;
-  item.weak = !favicon || !!(await globeIcons())?.has(favicon);
+  item.weak = !favicon;
   const row = rowEls.get(item.id);
   if (row) updateRowEl(row, item);
   persist();
