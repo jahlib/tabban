@@ -32,6 +32,10 @@ function blobToDataUrl(blob) {
   });
 }
 
+function fetchGetwallBackdrop() {
+  return fetchImageDataUrl(`https://wall.zaz.lol/get/${Math.max(screen.width, 1)}/${Math.max(screen.height, 1)}`);
+}
+
 const UNSPLASH_IDS = [
   '1441974231531-c6227db76b6e', '1447752875215-b2761acb3c5d', '1464822759023-fed622ff2c3b',
   '1469474968028-56623f02e42e', '1470071459604-3b5ec3a7fe05', '1472214103451-9374bd1c798e',
@@ -128,8 +132,9 @@ function fetchLocalBackdrop() {
 
 export async function fetchBackdrop(source = 'picsum') {
   const chains = {
-    picsum: [fetchPicsumBackdrop, fetchUnsplashBackdrop, fetchLocalBackdrop],
-    unsplash: [fetchUnsplashBackdrop, fetchPicsumBackdrop, fetchLocalBackdrop],
+    picsum: [fetchPicsumBackdrop, fetchGetwallBackdrop, fetchUnsplashBackdrop, fetchLocalBackdrop],
+    getwall: [fetchGetwallBackdrop, fetchPicsumBackdrop, fetchUnsplashBackdrop, fetchLocalBackdrop],
+    unsplash: [fetchUnsplashBackdrop, fetchPicsumBackdrop, fetchGetwallBackdrop, fetchLocalBackdrop],
     default: [fetchLocalBackdrop],
   };
   let lastError;

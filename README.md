@@ -17,7 +17,7 @@ A Chrome new-tab replacement that turns your bookmarks into a smooth Kanban-styl
 - **Add links your way** – by URL, from your Chrome bookmarks (whole folders or the bookmarks bar), or from currently open tabs.
 - **Site icons that stick** – favicons are fetched once, stored permanently with the link, and never re-fetched unless you ask. Pick an icon manually from icons Chrome already knows (tabs, history, bookmarks) or from the built-in Font Awesome set.
 - **Adaptive colors** – tile colors adapt to the background behind them, or choose any custom HEX color. Light, dark and system themes.
-- **Backgrounds** – random photos (Picsum, with Unsplash and bundled offline images as fallbacks), your own uploads, favorites and history. The background is in place on the first frame, with no flashing.
+- **Backgrounds** – random photos (Picsum, Getwall or Unsplash, with bundled offline images as fallbacks), your own uploads, favorites and history. The background is in place on the first frame, with no flashing.
 - **Custom context menus** – right-click a tile for tile actions, or empty space to create a group, change the background or favorite it.
 - **Backup & restore** – export everything (groups, links, icons, settings, backgrounds) to a single `.tabban` file and import it back on any browser.
 - **Two languages** – English by default, Russian automatically when your browser/system language is Russian.
@@ -87,4 +87,4 @@ docs/screenshots/  README images
 ## Credits
 
 - Icons: [Font Awesome Free](https://fontawesome.com) 6.5.2 (CC BY 4.0, see `js/fa-LICENSE.txt`).
-- Photos: [Picsum Photos](https://picsum.photos) and [Unsplash](https://unsplash.com).
+- Photos: [Picsum Photos](https://picsum.photos), [Getwall](https://wall.zaz.lol) and [Unsplash](https://unsplash.com).
